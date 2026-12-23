@@ -1,4 +1,11 @@
 ---
+- name: "Check if logrotate is installed"
+  ansible.builtin.stat:
+    path: /usr/sbin/logrotate
+    get_checksum: false
+  register: __logrotate_bin
+  tags: [logrotate_package]
+
 - name: "Ensure logrotate is installed"
   ansible.builtin.package:
     name: logrotate
@@ -7,6 +14,7 @@
   retries: 3
   delay: 5
   until: __pkg_result is success
+  when: not __logrotate_bin.stat.exists
   tags: [logrotate_package]
 
 - name: "Change default config"
